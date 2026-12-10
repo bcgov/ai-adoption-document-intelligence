@@ -63,6 +63,14 @@ async function check(name, fn) {
     say(`  FAIL: ${name}`);
   }
 }
+/** Makes text safe for one markdown table cell; backslashes first so the pipe escape is not undone. */
+function tableCell(text) {
+  return String(text)
+    .replace(/\\/g, "\\\\")
+    .replace(/\|/g, "\\|")
+    .replace(/\n/g, " ");
+}
+
 function must(cond, msg) {
   if (!cond) throw new Error(msg);
 }
@@ -564,7 +572,7 @@ const lines = [
   "| --- | --- | --- |",
   ...results.map(
     (r) =>
-      `| ${r.pass ? "pass" : "FAIL"} | ${r.name} | ${String(r.detail).replace(/\|/g, "\\|").replace(/\n/g, " ")} |`,
+      `| ${r.pass ? "pass" : "FAIL"} | ${tableCell(r.name)} | ${tableCell(r.detail)} |`,
   ),
   "",
 ];
