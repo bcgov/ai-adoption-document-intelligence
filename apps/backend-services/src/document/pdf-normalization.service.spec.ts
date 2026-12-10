@@ -154,6 +154,15 @@ describe("PdfNormalizationService", () => {
       expect(out.includes(MIN_JPEG)).toBe(true);
     });
 
+    it("embeds a JPEG held in a Buffer view with a non-zero byteOffset", async () => {
+      const pool = new ArrayBuffer(MIN_JPEG.length + 64);
+      const view = Buffer.from(pool, 32, MIN_JPEG.length);
+      MIN_JPEG.copy(view);
+      expect(view.byteOffset).toBe(32);
+      const out = await service.normalizeToPdf(view, "image");
+      expect(out.includes(MIN_JPEG)).toBe(true);
+    });
+
     it("re-encodes (does NOT passthrough) when JPEG carries non-trivial EXIF orientation", async () => {
       const out = await service.normalizeToPdf(JPEG_ORIENTATION_6, "image");
       // Original bytes must not survive verbatim — they were re-encoded after

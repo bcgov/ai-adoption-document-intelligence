@@ -186,7 +186,11 @@ export class PdfNormalizationService {
           // Fast path: bytes verbatim. Content-based detection for sideways
           // pixels with no EXIF metadata happens later in the OSD activity,
           // not in this metadata-driven layer.
-          embedded = await pdfDoc.embedJpg(buffer);
+          // pdf-lib reads `data.buffer` from byte 0 and ignores byteOffset, so a
+          // Buffer that is a view into a larger ArrayBuffer is read wrongly.
+          // Copy into an array that owns exactly these bytes.
+          // This was seemingly affecting images below 4kb in testing.
+          embedded = await pdfDoc.embedJpg(new Uint8Array(buffer));
         } else {
           const pipeline =
             pageCount > 1 ? sharp(buffer, { page: i }) : sharp(buffer);
