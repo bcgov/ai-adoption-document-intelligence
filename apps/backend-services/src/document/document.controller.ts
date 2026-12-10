@@ -634,7 +634,7 @@ export class DocumentController {
         `Failed to read normalized PDF for document ${documentId}: ${getErrorMessage(error)}`,
         { error },
       );
-      this.logger.error(`Stack: ${getErrorStack(error)}`);
+      this.logger.error(`Stack: ${getErrorStack(error)}`, { error });
       throw new NotFoundException(
         `Normalized PDF is not available for document: ${documentId}`,
       );
@@ -693,8 +693,9 @@ export class DocumentController {
     } catch (error) {
       this.logger.error(
         `Failed to read thumbnail for document ${documentId}: ${getErrorMessage(error)}`,
+        { error },
       );
-      this.logger.error(`Stack: ${getErrorStack(error)}`);
+      this.logger.error(`Stack: ${getErrorStack(error)}`, { error });
       throw new NotFoundException(
         `Failed to read thumbnail for document ${documentId}`,
       );
