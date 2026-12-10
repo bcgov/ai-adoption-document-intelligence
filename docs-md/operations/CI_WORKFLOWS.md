@@ -39,3 +39,4 @@ A release is one version for the whole product, `vMAJOR.MINOR.PATCH`. `feat` rai
 | --- | --- | --- |
 | pgBackRest List Backups | `pgbackrest-list-backups.yml` | Prints the backup labels available for a cluster. Read-only, and the way to find the label the restore workflow needs |
 | pgBackRest Database Restore | `pgbackrest-restore.yml` | Restores a cluster from an automated pgBackRest backup, scaling the application down and back up around it — see [PGBACKREST_RESTORE.md](PGBACKREST_RESTORE.md) |
+| Release Smoke Test | `release-smoke.yml` | Manual run against the test environment before a production deploy. Checks one integrator's upload, poll and OCR flow, and writes a report for the release pull request — see [RELEASE_SMOKE_TEST.md](RELEASE_SMOKE_TEST.md) |
