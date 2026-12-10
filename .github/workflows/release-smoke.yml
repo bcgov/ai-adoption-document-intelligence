@@ -1,0 +1,38 @@
+name: Release Smoke Test
+
+# Manual run against the test environment before a production deploy. Exercises one
+# integrator's upload -> poll -> OCR flow and deletes everything it creates.
+# Job summary and exit code are the only output. See docs-md/operations/RELEASE_SMOKE_TEST.md.
+
+permissions:
+  contents: read
+
+on:
+  workflow_dispatch:
+
+jobs:
+  smoke:
+    name: Release smoke test (test)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment:
+      name: test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Install dependencies
+        run: npm ci
+      - name: Run smoke test
+        env:
+          DIP_API_URL: ${{ vars.DIP_API_URL }}
+          DIP_GROUP_ID: ${{ vars.DIP_GROUP_ID }}
+          DIP_API_KEY: ${{ secrets.DIP_API_KEY }}
+        run: node scripts/release-smoke/release-smoke.mjs --report release-smoke-report.md
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-smoke-report
+          path: release-smoke-report.md

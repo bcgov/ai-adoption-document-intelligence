@@ -1,0 +1,156 @@
+{
+  "ctx": {
+    "blobKey": {
+      "type": "string",
+      "description": "File reference on local storage"
+    },
+    "modelId": { "type": "string", "defaultValue": "prebuilt-read" },
+    "fileName": { "type": "string" },
+    "fileType": { "type": "string" },
+    "ocrResult": { "type": "object" },
+    "documentId": {
+      "type": "string",
+      "description": "Document ID from database"
+    },
+    "contentType": { "type": "string" },
+    "ocrResponse": { "type": "object" },
+    "outputFormat": {
+      "type": "string",
+      "description": "Azure outputContentFormat: text or markdown",
+      "defaultValue": "text"
+    },
+    "apimRequestId": { "type": "string" },
+    "preparedFileData": { "type": "object" }
+  },
+  "edges": [
+    {
+      "id": "e1",
+      "type": "normal",
+      "source": "prepareFileData",
+      "target": "submitOcr"
+    },
+    {
+      "id": "e2",
+      "type": "normal",
+      "source": "submitOcr",
+      "target": "updateApimRequestId"
+    },
+    {
+      "id": "e3",
+      "type": "normal",
+      "source": "updateApimRequestId",
+      "target": "pollOcrResults"
+    },
+    {
+      "id": "e4",
+      "type": "normal",
+      "source": "pollOcrResults",
+      "target": "extractResults"
+    },
+    {
+      "id": "e5",
+      "type": "normal",
+      "source": "extractResults",
+      "target": "storeResults"
+    }
+  ],
+  "nodes": {
+    "submitOcr": {
+      "id": "submitOcr",
+      "type": "activity",
+      "label": "Submit to Azure OCR",
+      "retry": { "maximumAttempts": 3 },
+      "inputs": [{ "port": "fileData", "ctxKey": "preparedFileData" }],
+      "outputs": [{ "port": "apimRequestId", "ctxKey": "apimRequestId" }],
+      "timeout": { "startToClose": "2m" },
+      "activityType": "azureOcr.submit"
+    },
+    "storeResults": {
+      "id": "storeResults",
+      "type": "activity",
+      "label": "Store Results",
+      "retry": { "maximumAttempts": 5 },
+      "inputs": [
+        { "port": "documentId", "ctxKey": "documentId" },
+        { "port": "ocrResult", "ctxKey": "ocrResult" }
+      ],
+      "timeout": { "startToClose": "2m" },
+      "activityType": "ocr.storeResults"
+    },
+    "extractResults": {
+      "id": "extractResults",
+      "type": "activity",
+      "label": "Extract OCR Results",
+      "retry": { "maximumAttempts": 3 },
+      "inputs": [
+        { "port": "apimRequestId", "ctxKey": "apimRequestId" },
+        { "port": "ocrResponse", "ctxKey": "ocrResponse" },
+        { "port": "fileName", "ctxKey": "fileName" },
+        { "port": "fileType", "ctxKey": "fileType" },
+        { "port": "modelId", "ctxKey": "modelId" },
+        { "port": "outputFormat", "ctxKey": "outputFormat" }
+      ],
+      "outputs": [{ "port": "ocrResult", "ctxKey": "ocrResult" }],
+      "timeout": { "startToClose": "1m" },
+      "activityType": "azureOcr.extract"
+    },
+    "pollOcrResults": {
+      "id": "pollOcrResults",
+      "type": "pollUntil",
+      "label": "Poll OCR Results",
+      "inputs": [
+        { "port": "apimRequestId", "ctxKey": "apimRequestId" },
+        { "port": "modelId", "ctxKey": "modelId" }
+      ],
+      "outputs": [{ "port": "ocrResponse", "ctxKey": "ocrResponse" }],
+      "timeout": "10m",
+      "interval": "10s",
+      "condition": {
+        "left": { "ref": "ctx.ocrResponse.status" },
+        "right": { "literal": "running" },
+        "operator": "not-equals"
+      },
+      "maxAttempts": 20,
+      "activityType": "azureOcr.poll",
+      "initialDelay": "5s"
+    },
+    "prepareFileData": {
+      "id": "prepareFileData",
+      "type": "activity",
+      "label": "Prepare File Data",
+      "retry": { "maximumAttempts": 3 },
+      "inputs": [
+        { "port": "blobKey", "ctxKey": "blobKey" },
+        { "port": "fileName", "ctxKey": "fileName" },
+        { "port": "fileType", "ctxKey": "fileType" },
+        { "port": "contentType", "ctxKey": "contentType" },
+        { "port": "modelId", "ctxKey": "modelId" },
+        { "port": "outputFormat", "ctxKey": "outputFormat" }
+      ],
+      "outputs": [{ "port": "preparedData", "ctxKey": "preparedFileData" }],
+      "timeout": { "startToClose": "1m" },
+      "activityType": "file.prepare"
+    },
+    "updateApimRequestId": {
+      "id": "updateApimRequestId",
+      "type": "activity",
+      "label": "Update APIM Request ID",
+      "retry": { "maximumAttempts": 5 },
+      "inputs": [
+        { "port": "documentId", "ctxKey": "documentId" },
+        { "port": "apimRequestId", "ctxKey": "apimRequestId" }
+      ],
+      "timeout": { "startToClose": "30s" },
+      "parameters": { "status": "ongoing_ocr" },
+      "activityType": "document.updateStatus"
+    }
+  },
+  "metadata": {
+    "name": "OCR Only (Minimal)",
+    "tags": ["ocr", "azure", "minimal"],
+    "ephemeral": { "files": true, "temporalRecord": false },
+    "description": "Azure Document Intelligence prebuilt OCR — extraction only"
+  },
+  "entryNodeId": "prepareFileData",
+  "schemaVersion": "1.0"
+}

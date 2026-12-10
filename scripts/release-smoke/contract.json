@@ -1,0 +1,56 @@
+{
+  "_comment": "Every key must be present with a matching type. A type ending in |null allows null. Add every field the integrating service reads; a removed field then fails the smoke test.",
+  "uploadResponse": { "success": "boolean", "document": "object" },
+  "uploadDocument": {
+    "id": "string",
+    "title": "string",
+    "original_filename": "string",
+    "normalized_file_path": "string|null",
+    "file_type": "string",
+    "file_size": "number",
+    "status": "string",
+    "created_at": "string"
+  },
+  "document": {
+    "id": "string",
+    "title": "string",
+    "original_filename": "string",
+    "file_path": "string",
+    "normalized_file_path": "string|null",
+    "file_type": "string",
+    "file_size": "number",
+    "source": "string",
+    "status": "string",
+    "created_at": "string",
+    "updated_at": "string",
+    "purged_at": "string|null",
+    "apim_request_id": "string|null",
+    "model_id": "string",
+    "group_id": "string"
+  },
+  "ocrResponse": {
+    "document_id": "string",
+    "status": "string",
+    "title": "string",
+    "original_filename": "string",
+    "file_type": "string",
+    "file_size": "number",
+    "created_at": "string",
+    "updated_at": "string",
+    "model_id": "string",
+    "ocr_result": "object"
+  },
+  "ocrResult": {
+    "id": "string",
+    "document_id": "string",
+    "content": "object",
+    "processed_at": "string"
+  },
+  "ocrContent": { "format": "string", "text": "string", "pages": "array" },
+  "conversionFailed": {
+    "success": "boolean",
+    "code": "string",
+    "message": "string",
+    "document": "object"
+  }
+}
